@@ -46,7 +46,7 @@ final List<Product> sampleProducts = [
     'Reloj inteligente con monitor cardíaco continuo, GPS integrado y resistencia al agua WR50. Pantalla AMOLED de 1.4 pulgadas.',
     price: 149.99,
     originalPrice: 189.99,
-    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=500&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=500&fit=crop',
     category: 'Electrónica',
     rating: 4.6,
     reviewCount: 189,
