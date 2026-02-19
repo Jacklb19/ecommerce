@@ -10,39 +10,40 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cart = context.watch<CartProvider>();
     final inCart = cart.isInCart(product.id);
 
     return Scaffold(
-      backgroundColor: Colors.white,
       body: Stack(
         children: [
           CustomScrollView(
             slivers: [
-              // ── App Bar con Hero ────────────────────────
               SliverAppBar(
                 expandedHeight: 320,
                 pinned: true,
-                backgroundColor: Colors.white,
+                backgroundColor: cs.surface,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                foregroundColor: const Color(0xFF111827),
+                foregroundColor: cs.onSurface,
                 leading: Padding(
                   padding: const EdgeInsets.all(10),
                   child: GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: cs.surface,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withOpacity(0.12),
+                              color: Colors.black
+                                  .withOpacity(isDark ? 0.4 : 0.12),
                               blurRadius: 8)
                         ],
                       ),
-                      child: const Icon(Icons.arrow_back_ios_rounded,
-                          size: 18, color: Color(0xFF111827)),
+                      child: Icon(Icons.arrow_back_ios_rounded,
+                          size: 18, color: cs.onSurface),
                     ),
                   ),
                 ),
@@ -61,16 +62,17 @@ class ProductDetailScreen extends StatelessWidget {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: cs.surface,
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                    color: Colors.black.withOpacity(0.12),
+                                    color: Colors.black
+                                        .withOpacity(isDark ? 0.4 : 0.12),
                                     blurRadius: 8)
                               ],
                             ),
-                            child: const Icon(Icons.shopping_bag_outlined,
-                                size: 20, color: Color(0xFF4F46E5)),
+                            child: Icon(Icons.shopping_bag_outlined,
+                                size: 20, color: cs.primary),
                           ),
                           if (cart.itemCount > 0)
                             Positioned(
@@ -79,8 +81,8 @@ class ProductDetailScreen extends StatelessWidget {
                               child: Container(
                                 width: 16,
                                 height: 16,
-                                decoration: const BoxDecoration(
-                                    color: Color(0xFFFF6B35),
+                                decoration: BoxDecoration(
+                                    color: cs.secondary,
                                     shape: BoxShape.circle),
                                 child: Center(
                                   child: Text('${cart.itemCount}',
@@ -103,27 +105,25 @@ class ProductDetailScreen extends StatelessWidget {
                       product.imageUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFFF1F5F9),
+                        color: cs.surfaceVariant,
                         child: Icon(Icons.image_rounded,
-                            size: 80, color: Colors.grey[400]),
+                            size: 80, color: cs.onSurfaceVariant),
                       ),
                     ),
                   ),
                 ),
               ),
-              // ── Contenido ───────────────────────────────
               SliverToBoxAdapter(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: cs.surface,
                     borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(28)),
+                    const BorderRadius.vertical(top: Radius.circular(28)),
                   ),
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Categoría + rating
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -131,12 +131,12 @@ class ProductDetailScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEEF2FF),
+                              color: cs.primary.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(product.category,
-                                style: const TextStyle(
-                                    color: Color(0xFF4F46E5),
+                                style: TextStyle(
+                                    color: cs.primary,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600)),
                           ),
@@ -146,13 +146,13 @@ class ProductDetailScreen extends StatelessWidget {
                                   color: Color(0xFFFBBF24), size: 18),
                               const SizedBox(width: 4),
                               Text('${product.rating}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
-                                      color: Color(0xFF111827))),
+                                      color: cs.onSurface)),
                               Text(' (${product.reviewCount})',
                                   style: TextStyle(
-                                      color: Colors.grey[500],
+                                      color: cs.onSurfaceVariant,
                                       fontSize: 13)),
                             ],
                           ),
@@ -160,43 +160,40 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       Text(product.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                              color: cs.onSurface,
                               height: 1.2)),
                       const SizedBox(height: 12),
-                      // Precio con descuento
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text('\$${product.price.toStringAsFixed(2)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF4F46E5))),
+                                  color: cs.primary)),
                           if (product.originalPrice != null) ...[
                             const SizedBox(width: 10),
                             Text(
                                 '\$${product.originalPrice!.toStringAsFixed(2)}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 17,
-                                    color: Color(0xFFD1D5DB),
-                                    decoration:
-                                    TextDecoration.lineThrough)),
+                                    color: cs.onSurfaceVariant,
+                                    decoration: TextDecoration.lineThrough)),
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF6B35)
-                                    .withOpacity(0.12),
+                                color: cs.secondary.withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(7),
                               ),
                               child: Text(
                                   '-${product.discountPercent}% OFF',
-                                  style: const TextStyle(
-                                      color: Color(0xFFFF6B35),
+                                  style: TextStyle(
+                                      color: cs.secondary,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold)),
                             ),
@@ -204,48 +201,43 @@ class ProductDetailScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 22),
-                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                      Divider(height: 1, color: cs.surfaceVariant),
                       const SizedBox(height: 22),
-                      // Descripción
-                      const Text('Descripción',
+                      Text('Descripción',
                           style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827))),
+                              color: cs.onSurface)),
                       const SizedBox(height: 10),
                       Text(product.description,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
-                              color: Color(0xFF6B7280),
+                              color: cs.onSurfaceVariant,
                               height: 1.75)),
                       const SizedBox(height: 24),
-                      // Beneficios
-                      const Text('Beneficios',
+                      Text('Beneficios',
                           style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827))),
+                              color: cs.onSurface)),
                       const SizedBox(height: 12),
-                      _buildBenefits(),
+                      _buildBenefits(cs),
                     ],
                   ),
                 ),
               ),
             ],
           ),
-          // ── CTA fijo al fondo ──────────────────────────
           Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: _buildBottomBar(context, cart, inCart),
+            bottom: 0, left: 0, right: 0,
+            child: _buildBottomBar(context, cs, cart, inCart),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBenefits() {
+  Widget _buildBenefits(ColorScheme cs) {
     final items = [
       {'icon': Icons.local_shipping_outlined, 'text': 'Envío\ngratis +\$50'},
       {'icon': Icons.replay_outlined, 'text': 'Devolución\n30 días'},
@@ -259,20 +251,20 @@ class ProductDetailScreen extends StatelessWidget {
             padding:
             const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFF),
+              color: cs.surfaceVariant,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                  color: cs.onSurface.withOpacity(0.08)),
             ),
             child: Column(
               children: [
-                Icon(f['icon'] as IconData,
-                    color: const Color(0xFF4F46E5), size: 22),
+                Icon(f['icon'] as IconData, color: cs.primary, size: 22),
                 const SizedBox(height: 6),
                 Text(f['text'] as String,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF6B7280),
+                        color: cs.onSurfaceVariant,
                         height: 1.4,
                         fontWeight: FontWeight.w500)),
               ],
@@ -284,14 +276,15 @@ class ProductDetailScreen extends StatelessWidget {
   }
 
   Widget _buildBottomBar(
-      BuildContext context, CartProvider cart, bool inCart) {
+      BuildContext context, ColorScheme cs, CartProvider cart, bool inCart) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cs.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withOpacity(isDark ? 0.4 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, -6),
           ),
@@ -304,13 +297,13 @@ class ProductDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Precio total',
-                  style:
-                  TextStyle(fontSize: 12, color: Colors.grey[500])),
+                  style: TextStyle(
+                      fontSize: 12, color: cs.onSurfaceVariant)),
               Text('\$${product.price.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827))),
+                      color: cs.onSurface)),
             ],
           ),
           const SizedBox(width: 16),
@@ -324,23 +317,20 @@ class ProductDetailScreen extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: const Row(children: [
-                        Icon(Icons.check_circle,
-                            color: Colors.white, size: 16),
+                        Icon(Icons.check_circle, color: Colors.white, size: 16),
                         SizedBox(width: 8),
                         Text('¡Agregado al carrito!'),
                       ]),
-                      backgroundColor: const Color(0xFF4F46E5),
+                      backgroundColor: cs.primary,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                       action: SnackBarAction(
                         label: 'Ver',
                         textColor: Colors.white,
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => const CheckoutScreen()),
-                        ),
+                        onPressed: () => Navigator.push(context,
+                            MaterialPageRoute(
+                                builder: (_) => const CheckoutScreen())),
                       ),
                     ),
                   );
@@ -357,9 +347,8 @@ class ProductDetailScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold, fontSize: 15),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: inCart
-                    ? const Color(0xFFEF4444)
-                    : const Color(0xFF4F46E5),
+                backgroundColor:
+                inCart ? cs.error : cs.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 elevation: 0,

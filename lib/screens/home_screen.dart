@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
+import '../providers/theme_provider.dart';
 import '../widgets/product_card.dart';
 import 'checkout_screen.dart';
 
@@ -32,15 +33,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFF),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: _buildHeader(context, cart)),
+            SliverToBoxAdapter(child: _buildHeader(context, cart, cs)),
             SliverToBoxAdapter(child: _buildBanner()),
-            SliverToBoxAdapter(child: _buildCategories()),
+            SliverToBoxAdapter(child: _buildCategories(context, cs)),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
               sliver: SliverGrid(
@@ -61,11 +62,15 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       floatingActionButton:
-      cart.itemCount > 0 ? _buildFAB(context, cart) : null,
+      cart.itemCount > 0 ? _buildFAB(context, cart, cs) : null,
     );
   }
 
-  Widget _buildHeader(BuildContext context, CartProvider cart) {
+  Widget _buildHeader(
+      BuildContext context, CartProvider cart, ColorScheme cs) {
+    final themeProvider = context.watch<ThemeProvider>();
+    final isDark = themeProvider.isDark;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Row(
@@ -75,26 +80,27 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Hola, José! 👋',
-                  style: TextStyle(fontSize: 13, color: Colors.grey[500])),
+                  style:
+                  TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
               const SizedBox(height: 2),
-              const Text('Descubre productos',
+              Text('Descubre productos',
                   style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827))),
+                      color: cs.onSurface)),
             ],
           ),
-          GestureDetector(
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const CheckoutScreen())),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
+          Row(
+            children: [
+              // ── Botón toggle Dark/Light ──
+              GestureDetector(
+                onTap: () => themeProvider.toggle(),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: cs.surface,
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
@@ -103,30 +109,66 @@ class _HomeScreenState extends State<HomeScreen> {
                           offset: const Offset(0, 4))
                     ],
                   ),
-                  child: const Icon(Icons.shopping_bag_outlined,
-                      color: Color(0xFF4F46E5), size: 22),
-                ),
-                if (cart.itemCount > 0)
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      width: 19,
-                      height: 19,
-                      decoration: const BoxDecoration(
-                          color: Color(0xFFFF6B35),
-                          shape: BoxShape.circle),
-                      child: Center(
-                        child: Text('${cart.itemCount}',
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold)),
-                      ),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: Icon(
+                      isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                      key: ValueKey(isDark),
+                      color: cs.primary,
+                      size: 22,
                     ),
                   ),
-              ],
-            ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              // ── Botón carrito ──
+              GestureDetector(
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const CheckoutScreen())),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: cs.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4))
+                        ],
+                      ),
+                      child: Icon(Icons.shopping_bag_outlined,
+                          color: cs.primary, size: 22),
+                    ),
+                    if (cart.itemCount > 0)
+                      Positioned(
+                        top: -4,
+                        right: -4,
+                        child: Container(
+                          width: 19,
+                          height: 19,
+                          decoration: BoxDecoration(
+                              color: cs.secondary,
+                              shape: BoxShape.circle),
+                          child: Center(
+                            child: Text('${cart.itemCount}',
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -182,17 +224,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCategories() {
+  Widget _buildCategories(BuildContext context, ColorScheme cs) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 0, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Categorías',
+          Text('Categorías',
               style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF111827))),
+                  color: cs.onSurface)),
           const SizedBox(height: 12),
           SizedBox(
             height: 38,
@@ -211,14 +253,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? const Color(0xFF4F46E5)
-                          : Colors.white,
+                      color: isSelected ? cs.primary : cs.surface,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
                           color: isSelected
-                              ? const Color(0xFF4F46E5).withOpacity(0.35)
+                              ? cs.primary.withOpacity(0.35)
                               : Colors.black.withOpacity(0.05),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
@@ -232,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             size: 14,
                             color: isSelected
                                 ? Colors.white
-                                : Colors.grey[600]),
+                                : cs.onSurfaceVariant),
                         const SizedBox(width: 6),
                         Text(cat['name'],
                             style: TextStyle(
@@ -240,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
                                     ? Colors.white
-                                    : Colors.grey[700])),
+                                    : cs.onSurfaceVariant)),
                       ],
                     ),
                   ),
@@ -254,14 +294,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Populares',
+                Text('Populares',
                     style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF111827))),
+                        color: cs.onSurface)),
                 Text('${_filtered.length} productos',
                     style: TextStyle(
-                        fontSize: 13, color: Colors.grey[500])),
+                        fontSize: 13, color: cs.onSurfaceVariant)),
               ],
             ),
           ),
@@ -271,7 +311,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildFAB(BuildContext context, CartProvider cart) {
+  Widget _buildFAB(
+      BuildContext context, CartProvider cart, ColorScheme cs) {
     return GestureDetector(
       onTap: () => Navigator.push(context,
           MaterialPageRoute(builder: (_) => const CheckoutScreen())),
@@ -284,7 +325,7 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4F46E5).withOpacity(0.45),
+              color: cs.primary.withOpacity(0.45),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),

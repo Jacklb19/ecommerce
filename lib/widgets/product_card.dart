@@ -10,22 +10,23 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cart = context.watch<CartProvider>();
     final inCart = cart.isInCart(product.id);
 
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product)),
+        MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)),
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surface,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withOpacity(isDark ? 0.35 : 0.06),
               blurRadius: 16,
               offset: const Offset(0, 5),
             ),
@@ -35,7 +36,6 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Imagen ──────────────────────────────────
             Expanded(
               flex: 5,
               child: Stack(
@@ -49,21 +49,19 @@ class ProductCard extends StatelessWidget {
                       loadingBuilder: (_, child, progress) => progress == null
                           ? child
                           : Container(
-                        color: const Color(0xFFF1F5F9),
-                        child: const Center(
+                        color: cs.surfaceVariant,
+                        child: Center(
                           child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFF4F46E5)),
+                              strokeWidth: 2, color: cs.primary),
                         ),
                       ),
                       errorBuilder: (_, __, ___) => Container(
-                        color: const Color(0xFFF1F5F9),
+                        color: cs.surfaceVariant,
                         child: Icon(Icons.image_rounded,
-                            size: 40, color: Colors.grey[400]),
+                            size: 40, color: cs.onSurfaceVariant),
                       ),
                     ),
                   ),
-                  // Badge descuento
                   if (product.discountPercent != null)
                     Positioned(
                       top: 10,
@@ -72,7 +70,7 @@ class ProductCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF6B35),
+                          color: cs.secondary,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -87,7 +85,6 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            // ── Contenido ────────────────────────────────
             Expanded(
               flex: 4,
               child: Padding(
@@ -98,31 +95,29 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Text(
                       product.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: Color(0xFF111827),
+                          color: cs.onSurface,
                           height: 1.3),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // Rating
                     Row(
                       children: [
                         const Icon(Icons.star_rounded,
                             color: Color(0xFFFBBF24), size: 13),
                         const SizedBox(width: 3),
                         Text('${product.rating}',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF374151))),
+                                color: cs.onSurface)),
                         Text(' (${product.reviewCount})',
                             style: TextStyle(
-                                fontSize: 11, color: Colors.grey[400])),
+                                fontSize: 11, color: cs.onSurfaceVariant)),
                       ],
                     ),
-                    // Precio + botón
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -133,16 +128,16 @@ class ProductCard extends StatelessWidget {
                           children: [
                             Text(
                               '\$${product.price.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                  color: Color(0xFF4F46E5),
+                              style: TextStyle(
+                                  color: cs.primary,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15),
                             ),
                             if (product.originalPrice != null)
                               Text(
                                 '\$${product.originalPrice!.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                    color: Color(0xFFD1D5DB),
+                                style: TextStyle(
+                                    color: cs.onSurfaceVariant,
                                     fontSize: 11,
                                     decoration: TextDecoration.lineThrough),
                               ),
@@ -162,7 +157,7 @@ class ProductCard extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     Text('${product.name} agregado'),
                                   ]),
-                                  backgroundColor: const Color(0xFF4F46E5),
+                                  backgroundColor: cs.primary,
                                   behavior: SnackBarBehavior.floating,
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12)),
@@ -178,24 +173,22 @@ class ProductCard extends StatelessWidget {
                             height: 34,
                             decoration: BoxDecoration(
                               color: inCart
-                                  ? const Color(0xFF4F46E5)
-                                  : const Color(0xFFEEF2FF),
+                                  ? cs.primary
+                                  : cs.primary.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: inCart
                                   ? [
-                                const BoxShadow(
-                                  color: Color(0x404F46E5),
+                                BoxShadow(
+                                  color: cs.primary.withOpacity(0.4),
                                   blurRadius: 8,
-                                  offset: Offset(0, 3),
+                                  offset: const Offset(0, 3),
                                 )
                               ]
                                   : null,
                             ),
                             child: Icon(
                               inCart ? Icons.check_rounded : Icons.add_rounded,
-                              color: inCart
-                                  ? Colors.white
-                                  : const Color(0xFF4F46E5),
+                              color: inCart ? Colors.white : cs.primary,
                               size: 20,
                             ),
                           ),
